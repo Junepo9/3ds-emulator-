@@ -12,7 +12,7 @@ Requirements (match the pinned upstream build):
 - Android SDK Platform 36
 - Android NDK `27.3.13750724`
 - CMake 3.25 or newer
-- Android 10 or newer device, 64-bit ARM (`arm64-v8a`) or x86-64 (`x86_64`)
+- Android 10 or newer device with 64-bit ARM (`arm64-v8a`) for the CI debug APK
 
 Clone this repository with its submodules, or initialize them in an existing checkout:
 
@@ -22,7 +22,7 @@ git submodule update --init --recursive
 ./gradlew :app:assembleVanillaDebug
 ```
 
-The APK is produced under `third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/`. Open this repository root in Android Studio if you prefer its Gradle sync and device deployment flow. The Android module and native CMake target are built from the pinned Azahar source. The prepare script applies local SDK 36 compatibility adjustments because API 37 was not available from the SDK repository in CI. It replaces the few API 37-only LAN permission symbols with their API-level integer and permission string, preserving the Android 17 runtime permission flow while allowing compilation against API 36. The app still supports Android 10+ (`minSdk` 29), and the script does not alter the pinned submodule commit.
+The APK is produced under `third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/`. Open this repository root in Android Studio if you prefer its Gradle sync and device deployment flow. The prepare script applies local SDK 36 compatibility adjustments because API 37 was not available from the SDK repository in CI. It keeps the Android 17 LAN permission path gated at API 37 while using the permission's string name so sources compile against API 36. The app still supports Android 10+ (`minSdk` 29), and the script does not alter the pinned submodule commit. CI builds an ARM64 APK only to limit native build time; x86-64 is not included in that artifact.
 
 ### GitHub Actions APK
 

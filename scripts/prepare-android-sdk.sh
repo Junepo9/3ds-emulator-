@@ -26,6 +26,15 @@ elif ! grep -q 'targetSdk = 36' "$app_gradle"; then
   exit 1
 fi
 
+# Produce a device-installable ARM64 debug APK without spending CI time building
+# a second x86_64 native core. Developers can restore both ABIs for emulator tests.
+if grep -q 'val abiFilter = listOf("arm64-v8a", "x86_64")' "$app_gradle"; then
+  sed -i 's/val abiFilter = listOf("arm64-v8a", "x86_64")/val abiFilter = listOf("arm64-v8a")/' "$app_gradle"
+elif ! grep -q 'val abiFilter = listOf("arm64-v8a")' "$app_gradle"; then
+  echo "Unexpected Azahar ABI filter; review this build optimization before building." >&2
+  exit 1
+fi
+
 source_root="third_party/azahar/src/android/app/src/main/java"
 while IFS= read -r source_file; do
   sed -i 's/Build.VERSION_CODES.CINNAMON_BUN/37/g' "$source_file"
