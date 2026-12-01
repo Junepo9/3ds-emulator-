@@ -21,19 +21,19 @@ jobs:
 
     steps:
       - name: Check out project and pinned core dependencies
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Azahar Android toolchain
         run: |
@@ -43,7 +43,7 @@ jobs:
             "cmake;3.25.2"
 
       - name: Configure Gradle and cache dependencies
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Assemble debug APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleVanillaDebug
