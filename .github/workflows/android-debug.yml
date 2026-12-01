@@ -51,8 +51,20 @@ jobs:
             exit "$result"
           fi
 
+      - name: Verify committed Gradle wrapper JARs
+        run: |
+          printf '%s  %s\n' \
+            'f4d953f31fbf6c38a8c330d19171c8ba6e0d1ff59d4d5c5c2d3ed821c9f3d5a3' 'gradle/wrapper/gradle-wrapper.jar' \
+            'f4d953f31fbf6c38a8c330d19171c8ba6e0d1ff59d4d5c5c2d3ed821c9f3d5a3' 'third_party/azahar/src/android/gradle/wrapper/gradle-wrapper.jar' \
+            '2c23278a62dc9f96ab11bee897d9f53e6479d6419135e4560ce822a6431df5e5' 'third_party/azahar/externals/sdl2/SDL/android-project/gradle/wrapper/gradle-wrapper.jar' \
+            '4e318d74d06aa7b998091345c397a3c7c4b291b59da31e6f9c772a596711acac' 'third_party/azahar/externals/soundtouch/source/Android-lib/gradle/wrapper/gradle-wrapper.jar' \
+          | sha256sum --check
+
       - name: Configure Gradle and cache dependencies
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Check pinned wrapper files explicitly above; the action validator lacks Azahar's SDL wrapper checksum.
+          validate-wrappers: false
 
       - name: Apply Android SDK compatibility patch
         run: ./scripts/prepare-android-sdk.sh
