@@ -1,0 +1,94 @@
+name: Android debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Build Azahar Android debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out project and pinned core dependencies
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Azahar Android toolchain
+        shell: bash
+        run: |
+          set +e
+          sdkmanager --install --channel=3 \
+            "platforms;android-36" \
+            "ndk;27.3.13750724" \
+            "cmake;3.31.6" > sdk-install.log 2>&1
+          result=$?
+          cat sdk-install.log
+          if [[ $result -ne 0 ]]; then
+            details=$(tail -c 3000 sdk-install.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g; s/::/%3A%3A/g')
+            echo "::error title=Android SDK package install failed::$details"
+            exit "$result"
+          fi
+
+      - name: Verify committed Gradle wrapper JARs
+        run: |
+          printf '%s  %s\n' \
+            'f4d953f31fbf6c38a8c330d19171c8ba6e0d1ff59d4d5c5c2d3ed821c9f3d5a3' 'gradle/wrapper/gradle-wrapper.jar' \
+            'f4d953f31fbf6c38a8c330d19171c8ba6e0d1ff59d4d5c5c2d3ed821c9f3d5a3' 'third_party/azahar/src/android/gradle/wrapper/gradle-wrapper.jar' \
+            '2c23278a62dc9f96ab11bee897d9f53e6479d6419135e4560ce822a6431df5e5' 'third_party/azahar/externals/sdl2/SDL/android-project/gradle/wrapper/gradle-wrapper.jar' \
+            '4e318d74d06aa7b998091345c397a3c7c4b291b59da31e6f9c772a596711acac' 'third_party/azahar/externals/soundtouch/source/Android-lib/gradle/wrapper/gradle-wrapper.jar' \
+          | sha256sum --check
+
+      - name: Configure Gradle and cache dependencies
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Check pinned wrapper files explicitly above; the action validator lacks Azahar's SDL wrapper checksum.
+          validate-wrappers: false
+
+      - name: Apply Android SDK compatibility patch
+        run: ./scripts/prepare-android-sdk.sh
+
+      - name: Assemble debug APK
+        shell: bash
+        run: |
+          set +e
+          ./gradlew --no-daemon --stacktrace --info :app:assembleVanillaDebug > gradle-build.log 2>&1
+          result=$?
+          tail -n 100 gradle-build.log
+          if [[ $result -ne 0 ]]; then
+            summary=$(grep -E 'FAILURE:|What went wrong:|Execution failed for task|CMake Error|fatal error:|error:|Could not |^> |^e:|^w:' gradle-build.log | tail -n 40)
+            if [[ -z "$summary" ]]; then summary=$(tail -c 3000 gradle-build.log); fi
+            details=$(printf '%s' "$summary" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g; s/::/%3A%3A/g')
+            echo "::error title=Gradle build failed::$details"
+            exit "$result"
+          fi
+
+      - name: Publish APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket3ds-android-debug-apk
+          path: third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
