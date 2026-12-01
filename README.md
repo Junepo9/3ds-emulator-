@@ -22,7 +22,7 @@ git submodule update --init --recursive
 ./gradlew :app:assembleVanillaDebug
 ```
 
-The APK is produced under `third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/`. Open this repository root in Android Studio if you prefer its Gradle sync and device deployment flow. The Android module and native CMake target are built from the pinned Azahar source. The prepare script applies a local SDK 36 compatibility adjustment because API 37 was not available from the SDK repository in CI; the app still supports Android 10+ (`minSdk` 29). It does not alter the pinned submodule commit.
+The APK is produced under `third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/`. Open this repository root in Android Studio if you prefer its Gradle sync and device deployment flow. The Android module and native CMake target are built from the pinned Azahar source. The prepare script applies local SDK 36 compatibility adjustments because API 37 was not available from the SDK repository in CI. It replaces the few API 37-only LAN permission symbols with their API-level integer and permission string, preserving the Android 17 runtime permission flow while allowing compilation against API 36. The app still supports Android 10+ (`minSdk` 29), and the script does not alter the pinned submodule commit.
 
 ### GitHub Actions APK
 
