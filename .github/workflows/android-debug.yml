@@ -42,7 +42,7 @@ jobs:
           sdkmanager --install --channel=3 \
             "platforms;android-36" \
             "ndk;27.3.13750724" \
-            "cmake;3.25.2" > sdk-install.log 2>&1
+            "cmake;3.31.6" > sdk-install.log 2>&1
           result=$?
           cat sdk-install.log
           if [[ $result -ne 0 ]]; then
