@@ -36,11 +36,20 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Azahar Android toolchain
+        shell: bash
         run: |
-          sdkmanager --install \
+          set +e
+          sdkmanager --install --channel=3 \
             "platforms;android-37" \
             "ndk;27.3.13750724" \
-            "cmake;3.25.2"
+            "cmake;3.25.2" > sdk-install.log 2>&1
+          result=$?
+          cat sdk-install.log
+          if [[ $result -ne 0 ]]; then
+            details=$(tail -c 3000 sdk-install.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g; s/::/%3A%3A/g')
+            echo "::error title=Android SDK package install failed::$details"
+            exit "$result"
+          fi
 
       - name: Configure Gradle and cache dependencies
         uses: gradle/actions/setup-gradle@v6
