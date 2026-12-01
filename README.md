@@ -9,7 +9,7 @@ This project configures only the Android Gradle application. It does not add Win
 Requirements (match the pinned upstream build):
 
 - JDK 17
-- Android SDK Platform 37
+- Android SDK Platform 36
 - Android NDK `27.3.13750724`
 - CMake 3.25 or newer
 - Android 10 or newer device, 64-bit ARM (`arm64-v8a`) or x86-64 (`x86_64`)
@@ -18,10 +18,11 @@ Clone this repository with its submodules, or initialize them in an existing che
 
 ```sh
 git submodule update --init --recursive
+./scripts/prepare-android-sdk.sh
 ./gradlew :app:assembleVanillaDebug
 ```
 
-The APK is produced under `third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/`. Open this repository root in Android Studio if you prefer its Gradle sync and device deployment flow. The Android module and native CMake target are built from the pinned Azahar source.
+The APK is produced under `third_party/azahar/src/android/app/build/outputs/apk/vanilla/debug/`. Open this repository root in Android Studio if you prefer its Gradle sync and device deployment flow. The Android module and native CMake target are built from the pinned Azahar source. The prepare script applies a local SDK 36 compatibility adjustment because API 37 was not available from the SDK repository in CI; the app still supports Android 10+ (`minSdk` 29). It does not alter the pinned submodule commit.
 
 ### GitHub Actions APK
 
